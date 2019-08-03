@@ -818,3 +818,355 @@ public class ProxyPattern {
     }
 }
 ~~~~
+10. 组合模式
+    - 定义: 组合多个对象形成树形结构以表示"整体-部分"关系的层次结构。组合模式**对单个对象(即叶子对象)和组合对象(即容器对象)的使用具有一致性**,组合模式又可以称为"整体-部分"模式。
+~~~~
+abstract class Component {  
+    public abstract void add(Component c); //增加成员  
+    public abstract void remove(Component c); //删除成员  
+    public abstract Component getChild(int i); //获取成员  
+    public abstract void operation();  //业务方法  
+}
+class Leaf extends Component {  
+    public void add(Component c) {   
+        //异常处理或错误提示   
+    }     
+          
+    public void remove(Component c) {   
+        //异常处理或错误提示   
+    }  
+      
+    public Component getChild(int i) {   
+        //异常处理或错误提示  
+        return null;   
+    }  
+      
+    public void operation() {  
+        //叶子构件具体业务方法的实现  
+    }   
+}
+class Composite extends Component {  
+    private ArrayList<Component> list = new ArrayList<Component>();  
+      
+    public void add(Component c) {  
+        list.add(c);  
+    }  
+      
+    public void remove(Component c) {  
+        list.remove(c);  
+    }  
+      
+    public Component getChild(int i) {  
+        return (Component)list.get(i);  
+    }  
+      
+    public void operation() {  
+        //容器构件具体业务方法的实现  
+        //递归调用成员构件的业务方法  
+        for(Object obj:list) {  
+            ((Component)obj).operation();  
+        }
+    }     
+}
+~~~~
+    - 透明组合模式: 对叶子组件添加一个抽象类统一处理如add(),remove()...等方法的异常。
+    - 安全组合模式: 在Compnent类中不声明add(),remove()...等方法，统一在容器对象上面实现。
+11. 桥接模式
+    - 将事物和具体实现分开，使他们可以各自独立的变化。
+    - 使用案例: JDBC和DriverManager的使用 \
+    ![关系图](http://dl.iteye.com/upload/attachment/0083/1201/35f0b172-b976-3757-bb51-c65d5c9ce68e.jpg)
+~~~~
+public interface Sourceable {  
+    public void method();  
+}
+
+public class SourceSub1 implements Sourceable {  
+  
+    @Override  
+    public void method() {  
+        System.out.println("this is the first sub!");  
+    }  
+}
+
+public class SourceSub2 implements Sourceable {  
+  
+    @Override  
+    public void method() {  
+        System.out.println("this is the second sub!");  
+    }  
+}  
+
+public abstract class Bridge {  
+    private Sourceable source;  
+  
+    public void method(){  
+        source.method();  
+    }  
+      
+    public Sourceable getSource() {  
+        return source;  
+    }  
+  
+    public void setSource(Sourceable source) {  
+        this.source = source;  
+    }  
+}
+
+public class MyBridge extends Bridge {  
+    public void method(){  
+        getSource().method();  
+    }  
+}
+
+public class BridgeTest {  
+      
+    public static void main(String[] args) {  
+          
+        Bridge bridge = new MyBridge();  
+          
+        /*调用第一个对象*/  
+        Sourceable source1 = new SourceSub1();  
+        bridge.setSource(source1);  
+        bridge.method();  
+          
+        /*调用第二个对象*/  
+        Sourceable source2 = new SourceSub2();  
+        bridge.setSource(source2);  
+        bridge.method();  
+    }  
+}
+~~~~
+12. 享元模式
+    - 定义: 主要用于减少对象创建，以减少内存占用和提高性能。
+    - 使用场景: 线程池
+~~~~
+public interface Shape {
+   void draw();
+}
+
+public class Circle implements Shape {
+   private String color;
+   private int x;
+   private int y;
+   private int radius;
+ 
+   public Circle(String color){
+      this.color = color;     
+   }
+ 
+   public void setX(int x) {
+      this.x = x;
+   }
+ 
+   public void setY(int y) {
+      this.y = y;
+   }
+ 
+   public void setRadius(int radius) {
+      this.radius = radius;
+   }
+ 
+   @Override
+   public void draw() {
+      System.out.println("Circle: Draw() [Color : " + color 
+         +", x : " + x +", y :" + y +", radius :" + radius);
+   }
+}
+
+import java.util.HashMap;
+ 
+public class ShapeFactory {
+   private static final HashMap<String, Shape> circleMap = new HashMap<>();
+ 
+   public static Shape getCircle(String color) {
+      Circle circle = (Circle)circleMap.get(color);
+ 
+      if(circle == null) {
+         circle = new Circle(color);
+         circleMap.put(color, circle);
+         System.out.println("Creating circle of color : " + color);
+      }
+      return circle;
+   }
+}
+
+public class FlyweightPatternDemo {
+   private static final String colors[] = 
+      { "Red", "Green", "Blue", "White", "Black" };
+   public static void main(String[] args) {
+ 
+      for(int i=0; i < 20; ++i) {
+         Circle circle = 
+            (Circle)ShapeFactory.getCircle(getRandomColor());
+         circle.setX(getRandomX());
+         circle.setY(getRandomY());
+         circle.setRadius(100);
+         circle.draw();
+      }
+   }
+   private static String getRandomColor() {
+      return colors[(int)(Math.random()*colors.length)];
+   }
+   private static int getRandomX() {
+      return (int)(Math.random()*100 );
+   }
+   private static int getRandomY() {
+      return (int)(Math.random()*100);
+   }
+}
+~~~~
+13. 外观模式
+    - 定义: 隐藏系统的复杂性，并向客户端提供一个可以访问的系统接口。
+~~~~
+public interface Shape {
+   void draw();
+}
+
+public class Rectangle implements Shape {
+ 
+   @Override
+   public void draw() {
+      System.out.println("Rectangle::draw()");
+   }
+}
+
+public class Square implements Shape {
+ 
+   @Override
+   public void draw() {
+      System.out.println("Square::draw()");
+   }
+}
+
+public class Circle implements Shape {
+ 
+   @Override
+   public void draw() {
+      System.out.println("Circle::draw()");
+   }
+}
+
+public class ShapeMaker {
+   private Shape circle;
+   private Shape rectangle;
+   private Shape square;
+ 
+   public ShapeMaker() {
+      circle = new Circle();
+      rectangle = new Rectangle();
+      square = new Square();
+   }
+ 
+   public void drawCircle(){
+      circle.draw();
+   }
+   public void drawRectangle(){
+      rectangle.draw();
+   }
+   public void drawSquare(){
+      square.draw();
+   }
+}
+
+public class FacadePatternDemo {
+   public static void main(String[] args) {
+      ShapeMaker shapeMaker = new ShapeMaker();
+ 
+      shapeMaker.drawCircle();
+      shapeMaker.drawRectangle();
+      shapeMaker.drawSquare();      
+   }
+}
+~~~~
+14. 责任链模式
+~~~~
+public abstract class AbstractLogger {
+   public static int INFO = 1;
+   public static int DEBUG = 2;
+   public static int ERROR = 3;
+ 
+   protected int level;
+ 
+   //责任链中的下一个元素
+   protected AbstractLogger nextLogger;
+ 
+   public void setNextLogger(AbstractLogger nextLogger){
+      this.nextLogger = nextLogger;
+   }
+ 
+   public void logMessage(int level, String message){
+      if(this.level <= level){
+         write(message);
+      }
+      if(nextLogger !=null){
+         nextLogger.logMessage(level, message);
+      }
+   }
+ 
+   abstract protected void write(String message);
+   
+}
+
+public class ConsoleLogger extends AbstractLogger {
+ 
+   public ConsoleLogger(int level){
+      this.level = level;
+   }
+ 
+   @Override
+   protected void write(String message) {    
+      System.out.println("Standard Console::Logger: " + message);
+   }
+}
+
+public class ErrorLogger extends AbstractLogger {
+ 
+   public ErrorLogger(int level){
+      this.level = level;
+   }
+ 
+   @Override
+   protected void write(String message) {    
+      System.out.println("Error Console::Logger: " + message);
+   }
+}
+
+public class FileLogger extends AbstractLogger {
+ 
+   public FileLogger(int level){
+      this.level = level;
+   }
+ 
+   @Override
+   protected void write(String message) {    
+      System.out.println("File::Logger: " + message);
+   }
+}
+
+public class ChainPatternDemo {
+   
+   private static AbstractLogger getChainOfLoggers(){
+ 
+      AbstractLogger errorLogger = new ErrorLogger(AbstractLogger.ERROR);
+      AbstractLogger fileLogger = new FileLogger(AbstractLogger.DEBUG);
+      AbstractLogger consoleLogger = new ConsoleLogger(AbstractLogger.INFO);
+ 
+      errorLogger.setNextLogger(fileLogger);
+      fileLogger.setNextLogger(consoleLogger);
+ 
+      return errorLogger;  
+   }
+ 
+   public static void main(String[] args) {
+      AbstractLogger loggerChain = getChainOfLoggers();
+ 
+      loggerChain.logMessage(AbstractLogger.INFO, "This is an information.");
+ 
+      loggerChain.logMessage(AbstractLogger.DEBUG, 
+         "This is a debug level information.");
+ 
+      loggerChain.logMessage(AbstractLogger.ERROR, 
+         "This is an error information.");
+   }
+}
+~~~~
