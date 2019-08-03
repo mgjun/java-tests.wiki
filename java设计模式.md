@@ -1079,6 +1079,8 @@ public class FacadePatternDemo {
 }
 ~~~~
 14. 责任链模式
+    - 定义: 责任链模式（Chain of Responsibility Pattern）为请求创建了一个接收者对象的链
+    - 
 ~~~~
 public abstract class AbstractLogger {
    public static int INFO = 1;
